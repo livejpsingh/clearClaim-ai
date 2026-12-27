@@ -1,0 +1,39 @@
+server:
+  port: 8083
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/clearclaim}
+    username: ${SPRING_DATASOURCE_USERNAME:clearclaim}
+    password: ${SPRING_DATASOURCE_PASSWORD:local-demo-password}
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+  jackson:
+    default-property-inclusion: non_null
+app:
+  jwk-set-uri: ${APP_JWK_SET_URI:http://localhost:8080/realms/clearclaim/protocol/openid-connect/certs}
+  issuer: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://localhost:8080/realms/clearclaim}
+  dapr-url: ${APP_DAPR_URL:http://localhost:3500}
+  dapr-api-token: ${APP_DAPR_API_TOKEN:clearclaim-local-dapr-token-rotate-this}
+  app-api-token: ${APP_API_TOKEN:clearclaim-local-app-token-rotate-this}
+  token-validator-id: ${APP_TOKEN_VALIDATOR_ID:clearclaim-token-validator}
+splunk:
+  hec-url: ${SPLUNK_HEC_URL:http://localhost:8088/services/collector/event}
+  hec-token: ${SPLUNK_HEC_TOKEN:}
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      add:
+        service: ${SPRING_APPLICATION_NAME:clearclaim-api}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

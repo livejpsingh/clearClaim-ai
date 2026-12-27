@@ -1,0 +1,40 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: clearclaim-local
+    environment: development
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    metrics_path: /metrics
+    static_configs:
+      - targets: [localhost:9090]
+
+  - job_name: clearclaim-api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [api:8083]
+
+  - job_name: clearclaim-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [gateway:8081]
+
+  - job_name: clearclaim-profile-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [profile-service:8084]
+
+  - job_name: clearclaim-analyzer
+    metrics_path: /metrics
+    static_configs:
+      - targets: [analyzer:8000]
+
+  - job_name: dapr-sidecars
+    metrics_path: /
+    static_configs:
+      - targets: [dapr-api:9090, dapr-analyzer:9090, dapr-validator:9090, dapr-profile:9090, dapr-gateway:9090]

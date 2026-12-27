@@ -1,0 +1,104 @@
+{
+  "title": "ClearClaim Service Overview",
+  "uid": "clearclaim-overview",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "15s",
+  "tags": ["clearclaim", "prometheus", "observability", "alerts"],
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Targets UP",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "green"}}},
+      "targets": [{"expr": "count(up == 1) or vector(0)", "legendFormat": "UP"}]
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Targets DOWN",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}},
+      "targets": [{"expr": "count(up == 0) or vector(0)", "legendFormat": "DOWN"}]
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Firing Alerts",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}},
+      "targets": [{"expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)", "legendFormat": "Firing"}]
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Pending Alerts",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 1}]}}},
+      "targets": [{"expr": "count(ALERTS{alertstate=\"pending\"}) or vector(0)", "legendFormat": "Pending"}]
+    },
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "API Request Rate (req/s)",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 4},
+      "targets": [{"expr": "sum(rate(http_server_requests_seconds_count{job=\"clearclaim-api\"}[5m])) by (uri)", "legendFormat": "{{uri}}"}]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Gateway & Profile Request Rate (req/s)",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 4},
+      "targets": [{"expr": "sum(rate(http_server_requests_seconds_count{job=~\"clearclaim-gateway|clearclaim-profile-service\"}[5m])) by (job, uri)", "legendFormat": "{{job}} {{uri}}"}]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Analyzer Request Rate (req/s)",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 4},
+      "targets": [{"expr": "sum(rate(http_requests_total{job=\"clearclaim-analyzer\"}[5m])) by (handler)", "legendFormat": "{{handler}}"}]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Dapr Runtime CPU (cores)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "targets": [{"expr": "sum(rate(process_cpu_seconds_total{job=\"dapr-sidecars\"}[5m])) by (app_id)", "legendFormat": "{{app_id}}"}]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "JVM Heap Memory Used (bytes)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "targets": [{"expr": "sum by (job) (jvm_memory_used_bytes{area=\"heap\"})", "legendFormat": "{{job}}"}]
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "Scrape Target Status",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "targets": [{"expr": "up", "format": "table", "instant": true}],
+      "transformations": [
+        {"id": "organize", "options": {"excludeByName": {"Time": true, "__name__": true}, "renameByName": {"Value": "Status (1=UP, 0=DOWN)", "job": "Job", "instance": "Instance"}}}
+      ]
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Active Alerts (Firing / Pending)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+      "targets": [{"expr": "ALERTS{alertstate=~\"firing|pending\"}", "format": "table", "instant": true}],
+      "transformations": [
+        {"id": "organize", "options": {"excludeByName": {"Time": true, "__name__": true, "Value": true}, "renameByName": {"alertname": "Alert", "alertstate": "State", "severity": "Severity", "job": "Job", "instance": "Instance"}}}
+      ]
+    }
+  ]
+}

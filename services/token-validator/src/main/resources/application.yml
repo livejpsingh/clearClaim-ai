@@ -1,0 +1,9 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: clearclaim-token-validator
+app:
+  jwk-set-uri: ${APP_JWK_SET_URI:http://localhost:8080/realms/clearclaim/protocol/openid-connect/certs}
+  issuer: ${APP_ISSUER:http://localhost:8080/realms/clearclaim}
+  api-token: ${APP_API_TOKEN:clearclaim-local-app-token-rotate-this}

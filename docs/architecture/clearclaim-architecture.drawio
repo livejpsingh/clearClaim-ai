@@ -1,0 +1,41 @@
+<mxfile host="app.diagrams.net" modified="2026-12-24T00:00:00.000Z" agent="ClearClaim" version="24.7.17" type="device">
+  <diagram id="clearclaim-hld" name="ClearClaim HLD">
+    <mxGraphModel dx="1510" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="title" value="ClearClaim · high-level architecture (synthetic-data PoC)" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#16324F;" vertex="1" parent="1"><mxGeometry x="40" y="25" width="850" height="40" as="geometry"/></mxCell>
+        <mxCell id="user" value="Certified coder&#xa;Reviewer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F2FF;strokeColor=#4D83C3;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="45" y="115" width="140" height="65" as="geometry"/></mxCell>
+        <mxCell id="web" value="React UI + Nginx&#xa;SSO · queue · review · profile" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E5F7F2;strokeColor=#35A88A;" vertex="1" parent="1"><mxGeometry x="245" y="105" width="200" height="85" as="geometry"/></mxCell>
+        <mxCell id="keycloak" value="Keycloak&#xa;OIDC identity provider" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3EAFE;strokeColor=#9462C7;" vertex="1" parent="1"><mxGeometry x="245" y="245" width="200" height="65" as="geometry"/></mxCell>
+        <mxCell id="gateway" value="Spring Boot API gateway&#xa;JWT validation · /api routing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D9F1EB;strokeColor=#18866F;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="535" y="105" width="235" height="85" as="geometry"/></mxCell>
+        <mxCell id="dg" value="Dapr sidecar&#xa;gateway" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4DB;strokeColor=#D6A436;" vertex="1" parent="1"><mxGeometry x="535" y="215" width="105" height="55" as="geometry"/></mxCell>
+        <mxCell id="claim" value="Spring Boot claim workflow&#xa;DTO · controller · service · repo&#xa;review · audit · outbox" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D9F1EB;strokeColor=#18866F;" vertex="1" parent="1"><mxGeometry x="860" y="85" width="255" height="100" as="geometry"/></mxCell>
+        <mxCell id="da" value="Dapr sidecar&#xa;claim" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4DB;strokeColor=#D6A436;" vertex="1" parent="1"><mxGeometry x="860" y="215" width="105" height="55" as="geometry"/></mxCell>
+        <mxCell id="profile" value="Spring profile service&#xa;self profile read/update" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D9F1EB;strokeColor=#18866F;" vertex="1" parent="1"><mxGeometry x="860" y="320" width="205" height="75" as="geometry"/></mxCell>
+        <mxCell id="dp" value="Dapr sidecar&#xa;profile" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4DB;strokeColor=#D6A436;" vertex="1" parent="1"><mxGeometry x="860" y="425" width="105" height="55" as="geometry"/></mxCell>
+        <mxCell id="validator" value="Java token validator&#xa;JWT + Dapr app-token check" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D9F1EB;strokeColor=#18866F;" vertex="1" parent="1"><mxGeometry x="1190" y="90" width="235" height="75" as="geometry"/></mxCell>
+        <mxCell id="python" value="Python FastAPI analyzer&#xa;synthetic analysis · validation&#xa;Kafka subscription consumer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F0FF;strokeColor=#6387CE;" vertex="1" parent="1"><mxGeometry x="1190" y="270" width="235" height="90" as="geometry"/></mxCell>
+        <mxCell id="dpy" value="Dapr sidecars&#xa;validator + analyzer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4DB;strokeColor=#D6A436;" vertex="1" parent="1"><mxGeometry x="1190" y="390" width="160" height="55" as="geometry"/></mxCell>
+        <mxCell id="pg" value="PostgreSQL + pgvector&#xa;claim · audit · outbox · profile&#xa;Flyway startup migrations" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FDE9E7;strokeColor=#CF7167;" vertex="1" parent="1"><mxGeometry x="525" y="555" width="250" height="105" as="geometry"/></mxCell>
+        <mxCell id="redis" value="Redis&#xa;Dapr state" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FDE9E7;strokeColor=#CF7167;" vertex="1" parent="1"><mxGeometry x="855" y="555" width="150" height="85" as="geometry"/></mxCell>
+        <mxCell id="kafka" value="Kafka topic&#xa;claim-events" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFF1D5;strokeColor=#D6A436;" vertex="1" parent="1"><mxGeometry x="1190" y="520" width="190" height="85" as="geometry"/></mxCell>
+        <mxCell id="splunk" value="Splunk HEC&#xa;logs + domain events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE8E3;strokeColor=#D16A55;" vertex="1" parent="1"><mxGeometry x="1190" y="660" width="190" height="65" as="geometry"/></mxCell>
+        <mxCell id="prom" value="Prometheus + Grafana&#xa;metrics and dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E5F3FB;strokeColor=#4A9BC0;" vertex="1" parent="1"><mxGeometry x="525" y="720" width="250" height="70" as="geometry"/></mxCell>
+        <mxCell id="sonar" value="SonarQube + dedicated PostgreSQL&#xa;optional static analysis" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1ECFA;strokeColor=#8B73B8;" vertex="1" parent="1"><mxGeometry x="855" y="720" width="265" height="70" as="geometry"/></mxCell>
+        <mxCell id="edge1" value="browser /api + OIDC" style="endArrow=block;html=1;rounded=0;strokeColor=#325F8C;" edge="1" parent="1" source="user" target="web"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge2" value="authorize / token" style="endArrow=block;html=1;strokeColor=#9462C7;dashed=1;" edge="1" parent="1" source="web" target="keycloak"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge3" value="bearer JWT" style="endArrow=block;html=1;strokeColor=#325F8C;" edge="1" parent="1" source="web" target="gateway"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge4" value="Dapr invocation + app token" style="endArrow=block;html=1;strokeColor=#D39D28;" edge="1" parent="1" source="dg" target="da"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge5" value="claims / audit" style="endArrow=block;html=1;strokeColor=#18866F;" edge="1" parent="1" source="claim" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge6" value="profile schema" style="endArrow=block;html=1;strokeColor=#18866F;" edge="1" parent="1" source="profile" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge7" value="invoke analyzer" style="endArrow=block;html=1;strokeColor=#6387CE;" edge="1" parent="1" source="claim" target="python"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge8" value="validate credentials" style="endArrow=block;html=1;strokeColor=#18866F;" edge="1" parent="1" source="claim" target="validator"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge9" value="outbox via Dapr pub/sub" style="endArrow=block;html=1;strokeColor=#D39D28;" edge="1" parent="1" source="pg" target="kafka"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge10" value="subscription" style="endArrow=block;html=1;strokeColor=#D39D28;" edge="1" parent="1" source="kafka" target="python"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge11" value="HEC event/log" style="endArrow=block;html=1;strokeColor=#D16A55;" edge="1" parent="1" source="python" target="splunk"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge12" value="scrape metrics" style="endArrow=block;html=1;strokeColor=#4A9BC0;dashed=1;" edge="1" parent="1" source="claim" target="prom"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="edge13" value="Dapr state component" style="endArrow=block;html=1;strokeColor=#D39D28;dashed=1;" edge="1" parent="1" source="redis" target="da"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

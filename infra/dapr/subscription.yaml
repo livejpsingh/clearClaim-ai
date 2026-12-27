@@ -1,0 +1,11 @@
+apiVersion: dapr.io/v2alpha1
+kind: Subscription
+metadata:
+  name: claim-events-subscription
+spec:
+  pubsubname: claim-events
+  topic: claim-events
+  routes:
+    default: /events/claim-events
+scopes:
+  - clearclaim-analyzer

@@ -1,0 +1,97 @@
+groups:
+  - name: clearclaim_availability
+    interval: 15s
+    rules:
+      - alert: ServiceDown
+        expr: up{job!="dapr-sidecars"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "Target {{ $labels.instance }} in job {{ $labels.job }} has been unreachable for more than 1 minute."
+
+      - alert: DaprSidecarDown
+        expr: up{job="dapr-sidecars"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Dapr sidecar {{ $labels.instance }} is down"
+          description: "Dapr sidecar metrics endpoint {{ $labels.instance }} has been unreachable for more than 1 minute."
+
+  - name: clearclaim_http_errors
+    interval: 15s
+    rules:
+      - alert: HighSpringErrorRate
+        expr: |
+          (
+            sum by (job) (rate(http_server_requests_seconds_count{job=~"clearclaim-api|clearclaim-gateway|clearclaim-profile-service",status=~"5.."}[5m]))
+            /
+            clamp_min(sum by (job) (rate(http_server_requests_seconds_count{job=~"clearclaim-api|clearclaim-gateway|clearclaim-profile-service"}[5m])), 0.001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          team: application
+        annotations:
+          summary: "High 5xx error rate on {{ $labels.job }}"
+          description: "Service {{ $labels.job }} is returning more than 5% 5xx responses over the last 5 minutes (current: {{ $value | humanizePercentage }})."
+
+      - alert: HighAnalyzerErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{job="clearclaim-analyzer",status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total{job="clearclaim-analyzer"}[5m])), 0.001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          team: ai-platform
+        annotations:
+          summary: "High 5xx error rate on clearclaim-analyzer"
+          description: "The Python analyzer service is returning more than 5% 5xx responses over the last 5 minutes (current: {{ $value | humanizePercentage }})."
+
+  - name: clearclaim_performance
+    interval: 15s
+    rules:
+      - alert: HighJvmHeapUsage
+        expr: |
+          (
+            sum by (job, instance) (jvm_memory_used_bytes{area="heap"})
+            /
+            clamp_min(sum by (job, instance) (jvm_memory_max_bytes{area="heap"} > 0), 1)
+          ) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          team: application
+        annotations:
+          summary: "High JVM heap usage on {{ $labels.job }}"
+          description: "JVM heap usage on {{ $labels.instance }} has exceeded 85% for 5 minutes (current: {{ $value | humanizePercentage }})."
+
+      - alert: HighDaprCpuUsage
+        expr: sum by (app_id, instance) (rate(process_cpu_seconds_total{job="dapr-sidecars"}[5m])) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High CPU usage on Dapr sidecar {{ $labels.app_id }}"
+          description: "Dapr sidecar {{ $labels.instance }} (app_id={{ $labels.app_id }}) is using more than 0.8 CPU cores over 5 minutes."
+
+  - name: clearclaim_prometheus_health
+    interval: 30s
+    rules:
+      - alert: PrometheusConfigReloadFailed
+        expr: prometheus_config_last_reload_successful == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Prometheus configuration reload failed"
+          description: "Prometheus failed to reload its configuration file. Check prometheus.yml and alerts.yml."

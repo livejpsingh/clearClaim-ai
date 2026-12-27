@@ -1,0 +1,270 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: clearclaim
+      POSTGRES_USER: clearclaim
+      POSTGRES_PASSWORD: local-demo-password
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clearclaim -d clearclaim"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  sonar-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sonar
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: local-sonar-password
+    volumes: ["sonardata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar -d sonar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  sonarqube:
+    build: ./infra/sonarqube
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonar-postgres:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: local-sonar-password
+    ports: ["9000:9000"]
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-logs:/opt/sonarqube/logs
+    depends_on:
+      sonar-postgres: { condition: service_healthy }
+
+  sonar-scanner:
+    image: sonarsource/sonar-scanner-cli:latest
+    profiles: ["scan"]
+    working_dir: /usr/src
+    volumes: [".:/usr/src:ro"]
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN: ${SONAR_TOKEN:-}
+    depends_on: [sonarqube]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    environment:
+      RI_REDIS_HOST: redis
+      RI_REDIS_PORT: "6379"
+      RI_REDIS_ALIAS: clearclaim-redis
+    ports: ["5540:5540"]
+    volumes: ["redisinsight-data:/data"]
+    depends_on: [redis]
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    environment:
+      KAFKA_CLUSTERS_0_NAME: clearclaim-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "false"
+    ports: ["8085:8080"]
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  kafka:
+    build: ./infra/kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  keycloak:
+    build: ./infra/keycloak
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-demo-25
+      CLEARCLAIM_PUBLIC_URL: ${CLEARCLAIM_PUBLIC_URL:-http://localhost:5173}
+    ports: ["8080:8080"]
+
+  analyzer:
+    build: ./services/analyzer
+    environment:
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+      SPLUNK_HEC_URL: http://splunk:8088/services/collector/event
+      SPLUNK_HEC_TOKEN: ${SPLUNK_HEC_TOKEN:-clearclaim-local-hec-token-rotate-this}
+      RAG_ENABLED: ${RAG_ENABLED:-true}
+      DATABASE_URL: postgresql://clearclaim:local-demo-password@postgres:5432/clearclaim
+    expose: ["8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      splunk: { condition: service_healthy }
+
+  token-validator:
+    build: ./services/token-validator
+    environment:
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+      APP_JWK_SET_URI: http://keycloak:8080/realms/clearclaim/protocol/openid-connect/certs
+      APP_ISSUER: http://localhost:8080/realms/clearclaim
+    expose: ["8082"]
+    depends_on: [keycloak]
+
+  api:
+    build: ./services/api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/clearclaim
+      SPRING_DATASOURCE_USERNAME: clearclaim
+      SPRING_DATASOURCE_PASSWORD: local-demo-password
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8080/realms/clearclaim
+      APP_JWK_SET_URI: http://keycloak:8080/realms/clearclaim/protocol/openid-connect/certs
+      APP_DAPR_URL: http://dapr-api:3500
+      APP_TOKEN_VALIDATOR_ID: clearclaim-token-validator
+      APP_DAPR_API_TOKEN: ${DAPR_API_TOKEN:-clearclaim-local-dapr-token-rotate-this}
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+      SPRING_APPLICATION_NAME: clearclaim-api
+    expose: ["8083"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_started }
+      token-validator: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/api/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 15
+
+  profile-service:
+    build: ./services/profile-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/clearclaim
+      SPRING_DATASOURCE_USERNAME: clearclaim
+      SPRING_DATASOURCE_PASSWORD: local-demo-password
+      APP_JWK_SET_URI: http://keycloak:8080/realms/clearclaim/protocol/openid-connect/certs
+      APP_ISSUER: http://localhost:8080/realms/clearclaim
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+    expose: ["8084"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_started }
+
+  gateway:
+    build: ./services/gateway
+    environment:
+      APP_JWK_SET_URI: http://keycloak:8080/realms/clearclaim/protocol/openid-connect/certs
+      APP_ISSUER: http://localhost:8080/realms/clearclaim
+      APP_DAPR_URL: http://dapr-gateway:3503
+      APP_DAPR_API_TOKEN: ${DAPR_API_TOKEN:-clearclaim-local-dapr-token-rotate-this}
+    ports: ["8081:8081"]
+    depends_on: [keycloak]
+
+  dapr-api:
+    build: ./infra/dapr
+    command: ["./daprd", "--app-id", "clearclaim-api", "--app-port", "8083", "--app-channel-address", "api", "--app-protocol", "http", "--dapr-http-port", "3500", "--resources-path", "/components"]
+    environment:
+      DAPR_API_TOKEN: ${DAPR_API_TOKEN:-clearclaim-local-dapr-token-rotate-this}
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+    depends_on:
+      redis: { condition: service_started }
+      kafka: { condition: service_healthy }
+      api: { condition: service_started }
+
+  dapr-analyzer:
+    build: ./infra/dapr
+    command: ["./daprd", "--app-id", "clearclaim-analyzer", "--app-port", "8000", "--app-channel-address", "analyzer", "--app-protocol", "http", "--dapr-http-port", "3501", "--resources-path", "/components"]
+    environment:
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+    depends_on:
+      redis: { condition: service_started }
+      kafka: { condition: service_healthy }
+      analyzer: { condition: service_started }
+
+  dapr-validator:
+    build: ./infra/dapr
+    command: ["./daprd", "--app-id", "clearclaim-token-validator", "--app-port", "8082", "--app-channel-address", "token-validator", "--app-protocol", "http", "--dapr-http-port", "3502", "--resources-path", "/components"]
+    environment:
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+    depends_on: [redis, token-validator]
+
+  dapr-profile:
+    build: ./infra/dapr
+    command: ["./daprd", "--app-id", "clearclaim-profile", "--app-port", "8084", "--app-channel-address", "profile-service", "--app-protocol", "http", "--dapr-http-port", "3504", "--resources-path", "/components"]
+    environment:
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+    depends_on: [redis, profile-service]
+
+  dapr-gateway:
+    build: ./infra/dapr
+    command: ["./daprd", "--app-id", "clearclaim-gateway", "--app-port", "8081", "--app-channel-address", "gateway", "--app-protocol", "http", "--dapr-http-port", "3503", "--resources-path", "/components"]
+    environment:
+      DAPR_API_TOKEN: ${DAPR_API_TOKEN:-clearclaim-local-dapr-token-rotate-this}
+      APP_API_TOKEN: ${APP_API_TOKEN:-clearclaim-local-app-token-rotate-this}
+    depends_on: [redis, kafka, gateway]
+
+  splunk:
+    build: ./infra/splunk
+    environment:
+      SPLUNK_START_ARGS: --accept-license
+      SPLUNK_GENERAL_TERMS: --accept-sgt-current-at-splunk-com
+      SPLUNK_PASSWORD: ${SPLUNK_PASSWORD:-ClearClaimSplunk-Local-2026}
+      SPLUNK_HEC_TOKEN: ${SPLUNK_HEC_TOKEN:-clearclaim-local-hec-token-rotate-this}
+      SPLUNK_HEC_SSL: "false"
+    ports: ["8000:8000", "8088:8088"]
+    volumes: ["splunk-var:/opt/splunk/var", "splunk-etc:/opt/splunk/etc"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Splunk $$SPLUNK_HEC_TOKEN\" http://localhost:8088/services/collector/health/1.0"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 75s
+
+  prometheus:
+    build: ./infra/prometheus
+    ports: ["9090:9090"]
+
+  grafana:
+    build: ./infra/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-ClearClaimGrafana-Local-2026}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports: ["3000:3000"]
+    volumes: ["grafana-data:/var/lib/grafana"]
+    depends_on: [prometheus]
+
+  web:
+    build: ./web
+    environment:
+      CLEARCLAIM_KEYCLOAK_URL: ${CLEARCLAIM_KEYCLOAK_URL:-http://localhost:8080}
+    ports: ["5173:80"]
+    depends_on: [gateway]
+
+volumes:
+  pgdata:
+  kafka-data:
+  sonardata:
+  sonarqube-data:
+  sonarqube-extensions:
+  sonarqube-logs:
+  splunk-var:
+  splunk-etc:
+  grafana-data:
+  redisinsight-data:

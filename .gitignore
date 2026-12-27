@@ -1,0 +1,33 @@
+.env
+# Local credentials and developer access notes
+DEVELOPER-ACCESS.md
+.env.*
+!.env.example
+*.local
+*.secret
+*.secrets
+*.credentials
+
+# Private keys, certificates, and authentication material
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.credentials.json
+credentials.json
+secrets.json
+
+# Cloud and infrastructure state can contain credentials
+*.tfvars
+*.tfstate
+*.tfstate.*
+terraform.rc
+.terraformrc
+**/target/
+web/node_modules/
+web/dist/
+**/__pycache__/
+*.pyc
+**/.terraform/

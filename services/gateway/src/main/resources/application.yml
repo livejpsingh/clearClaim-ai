@@ -1,0 +1,14 @@
+server:
+  port: 8081
+app:
+  jwk-set-uri: ${APP_JWK_SET_URI:http://localhost:8080/realms/clearclaim/protocol/openid-connect/certs}
+  issuer: ${APP_ISSUER:http://localhost:8080/realms/clearclaim}
+  dapr-url: ${APP_DAPR_URL:http://localhost:3503}
+  dapr-api-token: ${APP_DAPR_API_TOKEN:clearclaim-local-dapr-token-rotate-this}
+  claims-app-id: ${APP_CLAIMS_APP_ID:clearclaim-api}
+  profile-app-id: ${APP_PROFILE_APP_ID:clearclaim-profile}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

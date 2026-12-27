@@ -1,0 +1,21 @@
+server:
+  port: 8084
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/clearclaim}
+    username: ${SPRING_DATASOURCE_USERNAME:clearclaim}
+    password: ${SPRING_DATASOURCE_PASSWORD:local-demo-password}
+  flyway:
+    enabled: true
+    schemas: profile_service
+    default-schema: profile_service
+    create-schemas: true
+app:
+  jwk-set-uri: ${APP_JWK_SET_URI:http://localhost:8080/realms/clearclaim/protocol/openid-connect/certs}
+  issuer: ${APP_ISSUER:http://localhost:8080/realms/clearclaim}
+  api-token: ${APP_API_TOKEN:clearclaim-local-app-token-rotate-this}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

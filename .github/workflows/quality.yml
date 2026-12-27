@@ -1,0 +1,58 @@
+name: ClearClaim quality checks
+on:
+  workflow_call:
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [services/api, services/token-validator, services/profile-service, services/gateway]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Verify Java service
+        working-directory: ${{ matrix.project }}
+        run: mvn --batch-mode verify
+  analyzer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install analyzer dependencies
+        run: python -m pip install -r services/analyzer/requirements.txt
+      - name: Validate analyzer source
+        run: python -m compileall -q services/analyzer
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install
+      - name: Build dashboard
+        working-directory: web
+        run: npm run build
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.3
+      - name: Format Terraform
+        run: terraform fmt -check -recursive infra/terraform
+      - name: Initialize Terraform without a backend
+        working-directory: infra/terraform/docker-host
+        run: terraform init -backend=false
+      - name: Validate Terraform
+        working-directory: infra/terraform/docker-host
+        run: terraform validate

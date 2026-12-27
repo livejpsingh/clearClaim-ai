@@ -1,0 +1,145 @@
+{
+  "environment": "qa",
+  "description": "ClearClaim QA cloud environment configuration for service-to-service URLs and infrastructure endpoints (Azure & AWS). Replace placeholder hostnames/IDs before enabling auto-deploy.",
+  "autoDeployEnabled": true,
+  "baseDomain": "qa.clearclaim.example.com",
+  "registry": {
+    "ghcr": "ghcr.io/<org>/<repo>",
+    "azureAcr": "clearclaimqaacr.azurecr.io",
+    "awsEcr": "<aws-account-id>.dkr.ecr.us-east-1.amazonaws.com/clearclaim"
+  },
+  "publicUrls": {
+    "web": "https://app.qa.clearclaim.example.com",
+    "apiGateway": "https://api.qa.clearclaim.example.com/api",
+    "keycloak": "https://auth.qa.clearclaim.example.com",
+    "keycloakIssuer": "https://auth.qa.clearclaim.example.com/realms/clearclaim",
+    "grafana": "https://grafana.qa.clearclaim.example.com",
+    "prometheus": "https://prometheus.qa.clearclaim.example.com",
+    "splunkWeb": "https://splunk.qa.clearclaim.example.com",
+    "sonarqube": "https://sonar.qa.clearclaim.example.com"
+  },
+  "internalServiceUrls": {
+    "gateway": "http://gateway.clearclaim-qa.svc.cluster.local:8081",
+    "api": "http://api.clearclaim-qa.svc.cluster.local:8083",
+    "profileService": "http://profile-service.clearclaim-qa.svc.cluster.local:8084",
+    "tokenValidator": "http://token-validator.clearclaim-qa.svc.cluster.local:8082",
+    "analyzer": "http://analyzer.clearclaim-qa.svc.cluster.local:8000",
+    "keycloakJwks": "http://keycloak.clearclaim-qa.svc.cluster.local:8080/realms/clearclaim/protocol/openid-connect/certs",
+    "dapr": {
+      "api": "http://localhost:3500",
+      "analyzer": "http://localhost:3501",
+      "tokenValidator": "http://localhost:3502",
+      "gateway": "http://localhost:3503",
+      "profileService": "http://localhost:3504",
+      "metricsPort": 9090
+    },
+    "kafkaTopic": "claim-events",
+    "kafkaConsumerGroup": "clearclaim-analyzer"
+  },
+  "daprAppIds": {
+    "gateway": "clearclaim-gateway",
+    "api": "clearclaim-api",
+    "profileService": "clearclaim-profile",
+    "tokenValidator": "clearclaim-token-validator",
+    "analyzer": "clearclaim-analyzer"
+  },
+  "serviceEnvMappings": {
+    "web": {
+      "CLEARCLAIM_KEYCLOAK_URL": "https://auth.qa.clearclaim.example.com",
+      "GATEWAY_UPSTREAM_URL": "http://gateway.clearclaim-qa.svc.cluster.local:8081"
+    },
+    "keycloak": {
+      "CLEARCLAIM_PUBLIC_URL": "https://app.qa.clearclaim.example.com",
+      "KC_HOSTNAME": "https://auth.qa.clearclaim.example.com",
+      "KC_PROXY_HEADERS": "xforwarded",
+      "KC_HTTP_ENABLED": "true"
+    },
+    "gateway": {
+      "APP_JWK_SET_URI": "http://keycloak.clearclaim-qa.svc.cluster.local:8080/realms/clearclaim/protocol/openid-connect/certs",
+      "APP_ISSUER": "https://auth.qa.clearclaim.example.com/realms/clearclaim",
+      "APP_DAPR_URL": "http://localhost:3503",
+      "APP_CLAIMS_APP_ID": "clearclaim-api",
+      "APP_PROFILE_APP_ID": "clearclaim-profile"
+    },
+    "api": {
+      "SPRING_APPLICATION_NAME": "clearclaim-api",
+      "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "https://auth.qa.clearclaim.example.com/realms/clearclaim",
+      "APP_JWK_SET_URI": "http://keycloak.clearclaim-qa.svc.cluster.local:8080/realms/clearclaim/protocol/openid-connect/certs",
+      "APP_DAPR_URL": "http://localhost:3500",
+      "APP_TOKEN_VALIDATOR_ID": "clearclaim-token-validator"
+    },
+    "profileService": {
+      "APP_JWK_SET_URI": "http://keycloak.clearclaim-qa.svc.cluster.local:8080/realms/clearclaim/protocol/openid-connect/certs",
+      "APP_ISSUER": "https://auth.qa.clearclaim.example.com/realms/clearclaim"
+    },
+    "tokenValidator": {
+      "APP_JWK_SET_URI": "http://keycloak.clearclaim-qa.svc.cluster.local:8080/realms/clearclaim/protocol/openid-connect/certs",
+      "APP_ISSUER": "https://auth.qa.clearclaim.example.com/realms/clearclaim"
+    }
+  },
+  "azure": {
+    "subscriptionId": "<azure-subscription-id>",
+    "resourceGroup": "rg-clearclaim-qa",
+    "region": "eastus2",
+    "platform": "azure-container-apps",
+    "containerAppsEnvironment": "cae-clearclaim-qa",
+    "containerRegistry": "clearclaimqaacr.azurecr.io",
+    "keyVaultUri": "https://kv-clearclaim-qa.vault.azure.net/",
+    "postgresJdbcUrl": "jdbc:postgresql://psql-clearclaim-qa.postgres.database.azure.com:5432/clearclaim?sslmode=require",
+    "sonarPostgresJdbcUrl": "jdbc:postgresql://psql-clearclaim-qa.postgres.database.azure.com:5432/sonar?sslmode=require",
+    "redisHost": "redis-clearclaim-qa.redis.cache.windows.net:6380",
+    "redisTlsEnabled": true,
+    "kafkaBrokers": "eh-clearclaim-qa.servicebus.windows.net:9093",
+    "kafkaAuthType": "password",
+    "kafkaTlsEnabled": true,
+    "splunkHecUrl": "https://splunk-hec.qa.clearclaim.example.com:8088/services/collector/event",
+    "observability": {
+      "logAnalyticsWorkspaceId": "<log-analytics-workspace-id>",
+      "prometheusWorkspaceUrl": "https://amw-clearclaim-qa.eastus2.prometheus.monitor.azure.com",
+      "managedGrafanaUrl": "https://amg-clearclaim-qa.eastus2.grafana.azure.com"
+    }
+  },
+  "aws": {
+    "accountId": "<aws-account-id>",
+    "region": "us-east-1",
+    "platform": "eks",
+    "clusterName": "clearclaim-qa-eks",
+    "namespace": "clearclaim-qa",
+    "ecrRegistry": "<aws-account-id>.dkr.ecr.us-east-1.amazonaws.com/clearclaim",
+    "secretsManagerPrefix": "clearclaim/qa/",
+    "postgresJdbcUrl": "jdbc:postgresql://clearclaim-qa.xxxxxxxxxxxx.us-east-1.rds.amazonaws.com:5432/clearclaim?sslmode=require",
+    "sonarPostgresJdbcUrl": "jdbc:postgresql://clearclaim-qa.xxxxxxxxxxxx.us-east-1.rds.amazonaws.com:5432/sonar?sslmode=require",
+    "redisHost": "clearclaim-qa.xxxxxx.ng.0001.use1.cache.amazonaws.com:6379",
+    "redisTlsEnabled": true,
+    "kafkaBrokers": "b-1.clearclaimqa.xxxxxx.c2.kafka.us-east-1.amazonaws.com:9098",
+    "kafkaAuthType": "iam",
+    "kafkaTlsEnabled": true,
+    "splunkHecUrl": "https://splunk-hec.qa.clearclaim.example.com:8088/services/collector/event",
+    "observability": {
+      "cloudWatchLogGroup": "/clearclaim/qa/services",
+      "managedPrometheusUrl": "https://aps-workspaces.us-east-1.amazonaws.com/workspaces/<ws-id>",
+      "managedGrafanaUrl": "https://<grafana-id>.grafana-workspace.us-east-1.amazonaws.com"
+    }
+  },
+  "secretRefs": {
+    "SPRING_DATASOURCE_USERNAME": "DB_USERNAME",
+    "SPRING_DATASOURCE_PASSWORD": "DB_PASSWORD",
+    "SONAR_JDBC_USERNAME": "SONAR_DB_USERNAME",
+    "SONAR_JDBC_PASSWORD": "SONAR_DB_PASSWORD",
+    "KC_BOOTSTRAP_ADMIN_PASSWORD": "KEYCLOAK_ADMIN_PASSWORD",
+    "DAPR_API_TOKEN": "DAPR_API_TOKEN",
+    "APP_API_TOKEN": "APP_API_TOKEN",
+    "REDIS_PASSWORD": "REDIS_PASSWORD",
+    "KAFKA_SASL_PASSWORD": "KAFKA_SASL_PASSWORD",
+    "SPLUNK_HEC_TOKEN": "SPLUNK_HEC_TOKEN",
+    "SPLUNK_PASSWORD": "SPLUNK_PASSWORD",
+    "GF_SECURITY_ADMIN_PASSWORD": "GRAFANA_ADMIN_PASSWORD",
+    "SONAR_TOKEN": "SONAR_TOKEN"
+  },
+  "tls": {
+    "enforceHttps": true,
+    "dbSslMode": "require",
+    "kafkaTls": true,
+    "redisTls": true
+  }
+}

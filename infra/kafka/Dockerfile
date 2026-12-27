@@ -1,0 +1,2 @@
+ARG KAFKA_IMAGE=apache/kafka:4.4.0
+FROM ${KAFKA_IMAGE}

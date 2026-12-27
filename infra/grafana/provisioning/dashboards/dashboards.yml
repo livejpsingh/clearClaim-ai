@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: ClearClaim
+    orgId: 1
+    folder: ClearClaim
+    type: file
+    disableDeletion: true
+    editable: true
+    updateIntervalSeconds: 10
+    options:
+      path: /etc/grafana/provisioning/dashboards-json

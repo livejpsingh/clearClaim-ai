@@ -1,0 +1,5 @@
+image_namespace = "ghcr.io/your-org/clearclaim"
+image_tag       = "v0.1.0"
+
+# Supply secrets using TF_VAR_* environment variables or a protected tfvars file.
+# Never commit values for *_password, *_token, or docker_{ca,cert,key}.
